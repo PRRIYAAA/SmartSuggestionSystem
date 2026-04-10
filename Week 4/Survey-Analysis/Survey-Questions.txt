@@ -1,0 +1,248 @@
+Section 1: Basic Information
+
+1. What is your age group?
+
+18–22
+23–30
+31–40
+Above 40
+
+2. What is your occupation?
+
+Student
+Working Professional
+Business Owner
+Other
+
+Section 2: Current Product Usage
+
+3. Which laptop brand are you currently using?
+
+HP
+Dell
+Lenovo
+Asus
+Acer
+Other
+
+4. What is the RAM size of your current laptop?
+
+4 GB
+8 GB
+16 GB
+32 GB or more
+
+5. What is the primary purpose of using your laptop?
+
+Studying
+Office Work
+Programming
+Gaming
+Multimedia / Entertainment
+
+Section 3: Satisfaction Level
+
+6. How satisfied are you with your current laptop performance?
+
+Very Satisfied
+Satisfied
+Neutral
+Unsatisfied
+Very Unsatisfied
+
+7. Which feature is most important when purchasing a laptop?
+
+Processor
+RAM
+Storage
+Graphics
+Price
+
+Section 4: Awareness of Other Products
+
+8. Are you aware of laptop accessories that improve productivity?
+
+Yes
+No
+
+9. Which laptop accessories do you currently use?
+
+Wireless Mouse
+Laptop Bag
+Cooling Pad
+External Hard Drive
+None
+
+Section 5: Willingness to Buy Additional Products
+
+10. If purchasing a new laptop, would you consider upgrading to a higher specification for better performance?
+
+Yes
+Maybe
+No
+
+11. Would you purchase recommended accessories along with a laptop?
+
+Yes
+Maybe
+No
+
+Section 6: Preferred Offers
+
+12. Which type of offer would encourage you to buy additional products?
+
+Discount on accessories
+Combo bundle (Laptop + Accessories)
+Extended warranty
+Free accessories
+
+------------------------------------------------------------------------------
+🧠 🔥 OVERALL IDEA (VERY IMPORTANT)
+
+👉 Your code is doing:
+
+Convert laptop specs → categories
+Apply Apriori (pattern mining)
+Find upgrade patterns
+Suggest better laptops within budget
+
+👉 💥 This is ADVANCED UPSSELL SYSTEM, not basic filtering
+
+🟣 PART 1: DATA PREPARATION
+df['Ram'] = df['Ram'].str.extract(r'(\d+)').astype(int)
+df['ROM'] = df['ROM'].str.extract(r'(\d+)').astype(float)
+💡 Meaning:
+Extract numbers from text (e.g., "16GB" → 16)
+Convert into numeric
+
+👉 Needed for:
+✔ comparison
+✔ categorization
+
+🟣 PART 2: CONVERT LAPTOP → FEATURES
+🔹 CPU LEVEL FUNCTION
+def cpu_level(cpu):
+
+👉 Converts processor into:
+
+CPU	Output
+i9 / Ryzen 9	High
+i7 / Ryzen 7	High
+i5 / Ryzen 5	Mid
+Others	Low
+
+👉 💡 Why?
+
+To make data categorical for Apriori
+
+🔹 MAIN CATEGORIZE FUNCTION
+def categorize(row):
+
+👉 Converts each laptop into items like:
+
+['RAM_High', 'Storage_High', 'CPU_High', 'GPU_Dedicated', 'Price_High']
+💡 What you did:
+
+You transformed numeric data → transaction format
+
+👉 This is VERY IMPORTANT for Apriori
+
+🟣 PART 3: CREATE TRANSACTIONS
+df['Items'] = df.apply(categorize, axis=1)
+
+👉 Each laptop = one transaction
+
+🟣 PART 4: APRIORI (CORE LOGIC)
+te = TransactionEncoder()
+
+👉 Converts:
+
+['RAM_High', 'CPU_High']
+
+→ binary format:
+
+RAM_High	CPU_High
+1	1
+freq = apriori(df_trans, min_support=0.1)
+
+👉 Finds frequent patterns
+
+Example:
+
+RAM_High + CPU_High appears often
+rules = association_rules(freq, metric="confidence", min_threshold=0.5)
+
+👉 Generates rules like:
+
+👉 RAM_High → CPU_High
+
+🟣 PART 5: SELECT A LAPTOP
+selected = df.iloc[0]
+
+👉 You pick one laptop as base
+
+selected_items = categorize(selected)
+
+👉 Convert it into:
+
+['RAM_Low', 'CPU_Mid', 'Price_Low']
+🟣 PART 6: FIND MATCHING RULES
+matched_rules = rules[
+    rules['antecedents'].apply(lambda x: set(x).issubset(set(selected_items)))
+]
+💡 Meaning:
+
+👉 Find rules where:
+
+selected laptop features → leads to better features
+
+🟣 PART 7: EXTRACT SUGGESTIONS
+suggestions.update(row['consequents'])
+
+👉 Example:
+
+If rule:
+
+RAM_Low → RAM_High
+
+👉 Suggest:
+✔ RAM_High
+
+🟣 PART 8: FILTER BY PRICE (VERY SMART)
+filtered = df[
+    (df['price'] > selected['price']) &
+    (df['price'] <= selected['price'] * 1.3)
+]
+💡 Meaning:
+
+👉 Only recommend laptops:
+
+✔ More expensive (upgrade)
+✔ But within 30% budget
+
+👉 💥 This is REAL BUSINESS LOGIC
+
+🟣 PART 9: MATCH SUGGESTED FEATURES
+def matches(row):
+
+👉 Check if laptop has suggested improvements
+
+final = filtered[filtered.apply(matches, axis=1)]
+
+👉 Keep only relevant upgrade laptops
+
+🟣 PART 10: FINAL RECOMMENDATION
+final = final.sort_values(by='price')
+print(final.head(5))
+
+👉 Show top 5 upgrade laptops
+
+🟣 PART 11: EXPLAIN IMPROVEMENTS
+def compare(selected, row):
+
+👉 Compares:
+
+Feature	Output
+RAM ↑	Higher RAM
+Storage ↑	More Storage
+Price ↑	Premium

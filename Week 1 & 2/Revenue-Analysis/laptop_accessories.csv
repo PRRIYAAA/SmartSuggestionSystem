@@ -1,0 +1,11 @@
+item_id,item_name,category,price,laptop_type
+1,Wireless Mouse,Laptop Accessory,800,Business Laptop
+2,Laptop Bag,Laptop Accessory,1200,Business Laptop
+3,Cooling Pad,Laptop Accessory,900,Business Laptop
+4,External SSD,Storage,4500,Business Laptop
+5,USB Hub,Connectivity,700,Business Laptop
+6,Wireless Keyboard,Laptop Accessory,1500,Business Laptop
+7,Laptop Stand,Laptop Accessory,1000,Business Laptop
+8,Screen Cleaner,Cleaning,300,Student Laptop
+9,Headphones,Audio,2000,Gaming Laptop
+10,Webcam,Camera,1800,Student Laptop
